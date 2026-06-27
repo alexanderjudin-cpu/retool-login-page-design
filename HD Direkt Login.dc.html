@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  @keyframes hdFadeUp{from{opacity:0;transform:translateY(28px) scale(.985);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes hdGlow{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-14px) scale(1.06)}}
+  @keyframes hdGlow2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,12px) scale(1.08)}}
+  @keyframes hdSpin{to{transform:rotate(360deg)}}
+  @keyframes hdPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(249,149,26,.45)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(249,149,26,0)}}
+  @keyframes hdChip{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  ::placeholder{color:#94A3B8}
+  input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #F8FAFC inset;-webkit-text-fill-color:#0F172A}
+</style>
+</helmet>
+
+<div style="position:relative;min-height:100vh;width:100%;overflow-x:hidden;overflow-y:auto;background-color:#FFFFFF;background-image:radial-gradient(circle at 1px 1px, rgba(15,23,42,.05) 1px, transparent 0);background-size:24px 24px;font-family:'Manrope',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 18px;">
+
+  <sc-if value="{{ showGlow }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;top:6%;left:50%;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle, rgba(249,149,26,.16), rgba(249,149,26,0) 68%);filter:blur(8px);pointer-events:none;z-index:0;animation:hdGlow 9s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-8%;right:-6%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(249,149,26,.10), rgba(249,149,26,0) 70%);filter:blur(8px);pointer-events:none;z-index:0;animation:hdGlow2 12s ease-in-out infinite;"></div>
+  </sc-if>
+
+  <canvas id="hd-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;"></canvas>
+
+  <div style="position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;width:100%;">
+
+    <div id="hd-slot" style="width:min(360px,82vw);height:300px;flex:none;position:relative;">
+      <img id="hd-logo-img" src="assets/logo-icon-only.png" alt="HD Direkt" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;will-change:transform,opacity;" />
+    </div>
+
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 15px;margin:6px 0 22px;border:1px solid #E7EBF1;border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#475569;animation:hdChip .6s ease both;">
+      <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+        <span style="width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:hdPulse 2.4s ease-in-out infinite;"></span>
+        <span>Hozzáférés engedélyezve</span>
+      </sc-if>
+      <sc-if value="{{ notReady }}" hint-placeholder-val="{{ true }}">
+        <span style="width:8px;height:8px;border-radius:50%;background:#F9951A;animation:hdPulse 1.2s ease-in-out infinite;"></span>
+        <span>Rendszer inicializálása</span>
+      </sc-if>
+    </div>
+
+    <div style="width:min(412px,92vw);padding:38px 36px 30px;border-radius:24px;border:1px solid rgba(226,232,240,.9);background:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(1.15);box-shadow:0 34px 70px -26px rgba(15,23,42,.28), 0 2px 8px rgba(15,23,42,.05);opacity:0;animation:hdFadeUp .9s cubic-bezier(.2,.75,.2,1) 3.55s both;">
+
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#F9951A;margin-bottom:10px;">Feladatközpont hozzáférés</div>
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-size:27px;line-height:1.15;font-weight:600;color:#0F172A;margin:0 0 6px;letter-spacing:-.01em;">Üdv újra itt</h1>
+      <p style="font-size:14.5px;color:#64748B;margin:0 0 26px;">Jelentkezz be a folytatáshoz</p>
+
+      <form onSubmit="{{ onSubmit }}" style="display:flex;flex-direction:column;gap:16px;">
+
+        <label style="display:flex;flex-direction:column;gap:7px;">
+          <span style="font-size:12.5px;font-weight:600;color:#334155;letter-spacing:.01em;">E-mail cím</span>
+          <span style="position:relative;display:flex;align-items:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" style="position:absolute;left:14px;pointer-events:none;"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+            <input type="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="nev@hddirekt.com" autoComplete="email" style="width:100%;height:50px;padding:0 14px 0 42px;border:1.5px solid #E7EBF1;border-radius:13px;background:#F8FAFC;font-family:'Manrope',sans-serif;font-size:15px;color:#0F172A;outline:none;transition:border-color .18s, box-shadow .18s, background .18s;" style-focus="border-color:#F9951A;background:#FFFFFF;box-shadow:0 0 0 4px rgba(249,149,26,.16);"/>
+          </span>
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:7px;">
+          <span style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12.5px;font-weight:600;color:#334155;">Jelszó</span>
+            <a href="#" onClick="{{ onForgot }}" style="font-size:12.5px;font-weight:600;color:#F9951A;text-decoration:none;" style-hover="text-decoration:underline;">Elfelejtettem a jelszavam</a>
+          </span>
+          <span style="position:relative;display:flex;align-items:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" style="position:absolute;left:14px;pointer-events:none;"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="{{ pwType }}" value="{{ password }}" onInput="{{ onPassword }}" placeholder="••••••••" autoComplete="current-password" style="width:100%;height:50px;padding:0 46px 0 42px;border:1.5px solid #E7EBF1;border-radius:13px;background:#F8FAFC;font-family:'Manrope',sans-serif;font-size:15px;color:#0F172A;outline:none;transition:border-color .18s, box-shadow .18s, background .18s;" style-focus="border-color:#F9951A;background:#FFFFFF;box-shadow:0 0 0 4px rgba(249,149,26,.16);"/>
+            <button type="button" onClick="{{ togglePw }}" aria-label="Jelszó megjelenítése" style="position:absolute;right:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;color:#94A3B8;border-radius:8px;" style-hover="color:#475569;background:#EEF2F7;">
+              <sc-if value="{{ showPw }}" hint-placeholder-val="{{ false }}">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </sc-if>
+              <sc-if value="{{ hidePw }}" hint-placeholder-val="{{ true }}">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.1M6.2 6.2A18 18 0 0 0 2 12s3.5 7 10 7a10.8 10.8 0 0 0 4-.7"/><path d="m9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>
+              </sc-if>
+            </button>
+          </span>
+        </label>
+
+        <sc-if value="{{ error }}" hint-placeholder-val="">
+          <div style="display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:11px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:13px;font-weight:500;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>{{ error }}</span>
+          </div>
+        </sc-if>
+
+        <button type="submit" disabled="{{ loading }}" style="margin-top:6px;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:14px;background:linear-gradient(135deg,#FBA52E,#F9951A 55%,#EE810C);color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.01em;cursor:pointer;box-shadow:0 12px 26px -10px rgba(249,149,26,.7);transition:transform .15s, box-shadow .15s, filter .15s;" style-hover="transform:translateY(-1px);box-shadow:0 16px 30px -10px rgba(249,149,26,.75);filter:brightness(1.03);" style-active="transform:translateY(0);">
+          <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+            <span style="width:17px;height:17px;border:2.4px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:hdSpin .7s linear infinite;"></span>
+            <span>Bejelentkezés…</span>
+          </sc-if>
+          <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+            <span>Bejelentkezés</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </sc-if>
+        </button>
+      </form>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:22px;padding-top:18px;border-top:1px solid #EEF2F7;color:#94A3B8;font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>Védett rendszer · csak jogosult felhasználóknak</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: &quot;100%&quot;, &quot;height&quot;: 760 },
+  &quot;particleDensity&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 1.4, &quot;min&quot;: 0.6, &quot;max&quot;: 2.0, &quot;step&quot;: 0.1, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Animáció&quot; },
+  &quot;showGlow&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Megjelenés&quot; }
+}">
+class Component extends DCLogic {
+  state = { email:'', password:'', showPw:false, loading:false, error:'', ready:false };
+
+  // ─── lifecycle ────────────────────────────────────────────────────────────
+  componentDidMount(){
+    this.mouse = { x:0, y:0, tx:0, ty:0 };
+    this.particles = [];
+    this.orbitAngles = [];
+    // phases: 'assemble' | 'hold' | 'explode' | 'orbit'
+    this.phase = 'init';
+    this.phaseT = 0;
+    this.lastTs = null;
+    this.raf = 0;
+    this.ASSEMBLE = 1.9;
+    this.HOLD     = 2.6;
+    this.EXPLODE  = 1.3;
+    this.ORBIT    = 0.8;
+
+    this._onResize = () => this.resize();
+    this._onMove = (e) => {
+      this.mouse.tx = (e.clientX / window.innerWidth  - 0.5) * 2;
+      this.mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    this._onMsg = (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'HD_LOGIN_RESULT') {
+        if (d.success) this.setState({ loading:false, error:'' });
+        else           this.setState({ loading:false, error: d.error || 'Hibás belépési adatok.' });
+      }
+    };
+    this._onVis = () => {
+      // resume loop timing when tab becomes visible
+      if (!document.hidden) this.lastTs = null;
+    };
+
+    window.addEventListener('resize',          this._onResize);
+    window.addEventListener('mousemove',       this._onMove);
+    window.addEventListener('message',         this._onMsg);
+    document.addEventListener('visibilitychange', this._onVis);
+
+    const logo = new Image();
+    logo.onload = () => {
+      this.logo = logo;
+      this.resize(true);              // build particles
+      this.phase = 'assemble';        // start by assembling from scatter → real PNG
+      this.phaseT = 0;
+      this.lastTs = null;
+      this.raf = requestAnimationFrame(ts => this.loop(ts));
+    };
+    logo.onerror = () => {};
+    logo.src = 'assets/logo-icon-only.png';
+    // hide the DOM img — canvas handles all logo drawing
+    const domImg = document.getElementById('hd-logo-img');
+    if (domImg) domImg.style.display = 'none';
+
+    this._statusT = setTimeout(() => this.setState({ ready:true }), 3600);
+  }
+
+  componentWillUnmount(){
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this._statusT);
+    window.removeEventListener('resize',           this._onResize);
+    window.removeEventListener('mousemove',        this._onMove);
+    window.removeEventListener('message',          this._onMsg);
+    document.removeEventListener('visibilitychange', this._onVis);
+  }
+
+  componentDidUpdate(prev){
+    if (prev && prev.particleDensity !== this.props.particleDensity && this.logo){
+      this.resize(true);
+    }
+  }
+
+  // ─── canvas + particle setup ──────────────────────────────────────────────
+  resize(rebuild){
+    const cv = document.getElementById('hd-canvas');
+    if (!cv) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.vw = window.innerWidth;
+    this.vh = window.innerHeight;
+    cv.width  = this.vw * dpr;
+    cv.height = this.vh * dpr;
+    this.ctx  = cv.getContext('2d');
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (rebuild && this.logo) this.build();
+  }
+
+  build(){
+    const slot = document.getElementById('hd-slot');
+    if (!slot || !this.logo) return;
+    const r  = slot.getBoundingClientRect();
+    const W  = r.width, H = r.height;
+    this.cx  = r.left + W / 2;
+    this.cy  = r.top  + H / 2;
+
+    // render logo into offscreen canvas at slot dimensions
+    const off = document.createElement('canvas');
+    off.width  = Math.round(W);
+    off.height = Math.round(H);
+    const o   = off.getContext('2d');
+    const L   = this.logo;
+    const fit = Math.min(W / L.width, H / L.height);
+    const dw  = L.width  * fit;
+    const dh  = L.height * fit;
+    o.drawImage(L, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+    const d       = o.getImageData(0, 0, off.width, off.height).data;
+    const density = this.props.particleDensity ?? 1.4;
+    const step    = Math.max(2, Math.round(3 / density));
+    const maxR    = Math.min(this.vw, this.vh) * 0.44;
+
+    const pts = [];
+    for (let py = 0; py < off.height; py += step){
+      for (let px = 0; px < off.width;  px += step){
+        const idx = (py * off.width + px) * 4;
+        if (d[idx + 3] < 110) continue;
+        const rr = d[idx], gg = d[idx + 1], bb = d[idx + 2];
+        // white bg already transparent — no extra skip needed
+        pts.push({ hx: r.left + px, hy: r.top + py, rr, gg, bb });
+      }
+    }
+
+    this.particles = pts.map(p => {
+      const homeAng  = Math.atan2(p.hy - this.cy, p.hx - this.cx);
+      const homeDist = Math.hypot(p.hx - this.cx, p.hy - this.cy);
+      const orbitR   = Math.min(65 + homeDist * 1.25 + Math.random() * 70, maxR);
+      return {
+        hx:  p.hx, hy: p.hy,
+        col: [p.rr, p.gg, p.bb],
+        orbitR,
+        orbitAng: homeAng + (Math.random() - 0.5) * 1.8,
+        angVel:  +(0.55 + Math.random() * 0.65),   // CW → opposite to assembly convergence
+        size:     1.5 + Math.random() * 1.2,
+        alpha:    0.78 + Math.random() * 0.22,
+        z:       (Math.random() - 0.5) * 40,
+      };
+    });
+
+    // initial frozen orbit angles (used at start of first assemble)
+    this.orbitAngles = this.particles.map(p => p.orbitAng);
+  }
+
+  // ─── animation loop ───────────────────────────────────────────────────────
+  loop(ts){
+    this.raf = requestAnimationFrame(t => this.loop(t));
+
+    if (this.lastTs === null || this.lastTs === undefined) this.lastTs = ts;
+    const dt = Math.min((ts - this.lastTs) / 1000, 0.05);
+    this.lastTs = ts;
+
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    // smooth mouse
+    this.mouse.x += (this.mouse.tx - this.mouse.x) * 0.05;
+    this.mouse.y += (this.mouse.ty - this.mouse.y) * 0.05;
+    const mx = this.mouse.x, my = this.mouse.y;
+
+    this.phaseT += dt;
+    const pt = this.phaseT;
+    const { ASSEMBLE, HOLD, EXPLODE, ORBIT } = this;
+    const n = this.particles.length;
+    const img = document.getElementById('hd-logo-img');
+
+    // ── phase transitions ──
+    if (this.phase === 'assemble' && pt >= ASSEMBLE){
+      this.phase = 'hold'; this.phaseT = 0;
+    }
+    if (this.phase === 'hold' && pt >= HOLD){
+      // randomize new orbit starting angles for next cycle
+      for (let i = 0; i < n; i++){
+        const p = this.particles[i];
+        p.orbitAng = Math.atan2(p.hy - this.cy, p.hx - this.cx) + (Math.random() - 0.5) * 0.6;
+        this.orbitAngles[i] = p.orbitAng;
+      }
+      this.phase = 'explode'; this.phaseT = 0;
+    }
+    if (this.phase === 'explode' && pt >= EXPLODE){
+      for (let i = 0; i < n; i++) this.orbitAngles[i] = this.particles[i].orbitAng;
+      this.phase = 'orbit'; this.phaseT = 0;
+    }
+    if (this.phase === 'orbit' && pt >= ORBIT && !this.state.loading){
+      for (let i = 0; i < n; i++) this.orbitAngles[i] = this.particles[i].orbitAng;
+      this.phase = 'assemble'; this.phaseT = 0;
+    }
+
+    ctx.clearRect(0, 0, this.vw, this.vh);
+
+    // ── HOLD: draw crisp logo directly onto canvas — zero DOM transition ────
+    if (this.phase === 'hold'){
+      this._drawLogo(1);
+      return;
+    }
+
+    // ── ASSEMBLE: orbit → home; particles fade out, logo fades in on canvas ─
+    if (this.phase === 'assemble'){
+      const t01  = pt / ASSEMBLE;
+      const ease = 1 - Math.pow(1 - t01, 3);           // easeOutCubic
+      const logoA = Math.max(0, (ease - 0.68) / 0.32); // logo fades in last 32%
+      for (let i = 0; i < n; i++){
+        const p  = this.particles[i];
+        const oA = this.orbitAngles[i];
+        const ox = this.cx + Math.cos(oA) * p.orbitR;
+        const oy = this.cy + Math.sin(oA) * p.orbitR * 0.52;
+        const x  = ox + (p.hx - ox) * ease;
+        const y  = oy + (p.hy - oy) * ease;
+        const zD = (Math.sin(oA) + 1) / 2;
+        const sz = p.size * ((0.4 + 0.6 * zD) * (1 - ease) + ease);
+        const al = Math.max(0, Math.min(p.alpha * ((0.25 + 0.75 * zD) * (1-ease) + ease) * (1 - logoA), 1));
+        ctx.globalAlpha = al;
+        ctx.fillStyle   = 'rgb(' + p.col[0] + ',' + p.col[1] + ',' + p.col[2] + ')';
+        ctx.fillRect(x - sz/2, y - sz/2, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+      if (logoA > 0) this._drawLogo(logoA);
+    }
+
+    // ── EXPLODE: logo fades out, particles burst CW from home ────────────────
+    else if (this.phase === 'explode'){
+      const t01  = pt / EXPLODE;
+      const ease = t01 * t01 * (3 - 2 * t01);
+      const logoA = Math.max(0, 1 - t01 / 0.22);        // logo gone in first 22% of time
+      if (logoA > 0) this._drawLogo(logoA);
+      for (let i = 0; i < n; i++){
+        const p  = this.particles[i];
+        p.orbitAng += p.angVel * dt;
+        const ox = this.cx + Math.cos(p.orbitAng) * p.orbitR;
+        const oy = this.cy + Math.sin(p.orbitAng) * p.orbitR * 0.52;
+        const x  = p.hx + (ox - p.hx) * ease;
+        const y  = p.hy + (oy - p.hy) * ease;
+        const zD = (Math.sin(p.orbitAng) + 1) / 2;
+        const sz = p.size * (1.2 - 0.4 * ease + (zD - 0.5) * 0.4);
+        const al = Math.max(0, Math.min(p.alpha * (0.55 + 0.45 * zD), 1)); // always visible, depth shading only
+        ctx.globalAlpha = al;
+        ctx.fillStyle   = 'rgb(' + p.col[0] + ',' + p.col[1] + ',' + p.col[2] + ')';
+        ctx.fillRect(x - sz/2, y - sz/2, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ── ORBIT: full swirl, fully visible ──────────────────────────────────
+    else if (this.phase === 'orbit'){
+      for (let i = 0; i < n; i++){
+        const p  = this.particles[i];
+        p.orbitAng += p.angVel * dt;
+        const ox = this.cx + Math.cos(p.orbitAng) * p.orbitR;
+        const oy = this.cy + Math.sin(p.orbitAng) * p.orbitR * 0.52;
+        const zD = (Math.sin(p.orbitAng) + 1) / 2;
+        const sz = p.size * (0.5 + 0.7 * zD);
+        const al = Math.max(0, Math.min(p.alpha * (0.4 + 0.6 * zD), 1));
+        ctx.globalAlpha = al;
+        ctx.fillStyle   = 'rgb(' + p.col[0] + ',' + p.col[1] + ',' + p.col[2] + ')';
+        ctx.fillRect(ox - sz/2, oy - sz/2, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ─── helper: draw logo image onto canvas at slot position ────────────────
+  _drawLogo(alpha){
+    const slot = document.getElementById('hd-slot');
+    if (!slot || !this.logo || !this.ctx) return;
+    const r   = slot.getBoundingClientRect();
+    const L   = this.logo;
+    const fit = Math.min(r.width / L.width, r.height / L.height);
+    const dw  = L.width  * fit;
+    const dh  = L.height * fit;
+    this.ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
+    this.ctx.drawImage(L, r.left + (r.width - dw) / 2, r.top + (r.height - dh) / 2, dw, dh);
+    this.ctx.globalAlpha = 1;
+  }
+
+  // ─── form handlers ─────────────────────────────────────────────────────────
+  onEmail    = (e) => this.setState({ email:    e.target.value });
+  onPassword = (e) => this.setState({ password: e.target.value });
+  togglePw   = ()  => this.setState(s => ({ showPw: !s.showPw }));
+
+  onForgot = (e) => {
+    e.preventDefault();
+    try { window.parent.postMessage({ type:'HD_FORGOT_PASSWORD', email: this.state.email }, '*'); } catch(_){}
+  };
+
+  onSubmit = (e) => {
+    e.preventDefault();
+    const { email, password } = this.state;
+    if (!email || !password){ this.setState({ error:'Add meg az e-mail címet és a jelszót.' }); return; }
+    this.setState({ loading:true, error:'' });
+
+    // ── TEST bejelentkezés ─────────────────────────────────────────────────
+    if (email.trim().toLowerCase() === 'admin@hddirekt.com' && password === 'admin123'){
+      setTimeout(() => {
+        window.location.href = 'https://alexanderjudin-cpu.github.io/feladatkozpont-v5-live/Feladatkozpont.dc.html';
+      }, 900);
+      return;
+    }
+
+    // ── Retool: parent runs Supabase signInWithPassword, replies HD_LOGIN_RESULT ──
+    try { window.parent.postMessage({ type:'HD_LOGIN_SUBMIT', email, password }, '*'); } catch(_){}
+  };
+
+  renderVals(){
+    const s = this.state;
+    return {
+      email: s.email, password: s.password,
+      pwType: s.showPw ? 'text' : 'password',
+      showPw: s.showPw, hidePw: !s.showPw,
+      loading: s.loading, notLoading: !s.loading,
+      error: s.error, ready: s.ready, notReady: !s.ready,
+      showGlow: this.props.showGlow ?? true,
+      onEmail: this.onEmail, onPassword: this.onPassword,
+      togglePw: this.togglePw, onForgot: this.onForgot, onSubmit: this.onSubmit,
+    };
+  }
+}
+</script>
+</body>
+</html>
